@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Mapa Simple</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100vw; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        console.log('🗺️ Inicializando mapa de prueba...');
+        console.log('Leaflet disponible:', typeof L !== 'undefined');
+
+        try {
+            const map = L.map('map').setView([4.711, -74.072], 6);
+            console.log('✅ Mapa creado:', map);
+
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '© ESRI'
+            }).addTo(map);
+
+            console.log('✅ Capa satelital agregada');
+
+            L.marker([4.711, -74.072]).addTo(map)
+                .bindPopup('Colombia<br>Centro del mapa')
+                .openPopup();
+
+            console.log('✅ Marcador agregado');
+        } catch (error) {
+            console.error('❌ Error:', error);
+        }
+    </script>
+</body>
+</html>

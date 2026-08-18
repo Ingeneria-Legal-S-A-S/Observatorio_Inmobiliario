@@ -1,14 +1,38 @@
 window.addEventListener('DOMContentLoaded', () => {
-  console.log('⚙️ calculosmercado.js cargado', {
-    map: typeof map !== 'undefined' ? map : null,
-    ofertasLayer: typeof ofertasLayer !== 'undefined' ? ofertasLayer : null
-  });
+  console.log('⚙️ calculosmercado.js cargado');
 
-  (function() {
-    if (typeof map === 'undefined' || !ofertasLayer) {
-      console.error('❌ map u ofertasLayer NO están definidos aún');
-      return;
+  let attempts = 0;
+  const maxAttempts = 50; // 5 segundos máximo (50 * 100ms)
+
+  // Función para esperar a que map y ofertasLayer estén listos
+  function waitForMapAndLayer() {
+    attempts++;
+
+    if (typeof window.map !== 'undefined' && window.ofertasLayer) {
+      console.log('✅ map y ofertasLayer disponibles, inicializando cálculos...');
+      initCalculosMercado();
+    } else if (attempts >= maxAttempts) {
+      console.error('❌ Timeout: map y ofertasLayer no se inicializaron después de 5 segundos');
+      console.log('Estado actual:', {
+        map: window.map,
+        ofertasLayer: window.ofertasLayer,
+        L: typeof L
+      });
+    } else {
+      if (attempts % 10 === 0) { // Log cada segundo
+        console.log(`⏳ Esperando map y ofertasLayer... (intento ${attempts}/${maxAttempts})`);
+      }
+      setTimeout(waitForMapAndLayer, 100);
     }
+  }
+
+  waitForMapAndLayer();
+});
+
+function initCalculosMercado() {
+  // Referencias locales
+  const map = window.map;
+  const ofertasLayer = window.ofertasLayer;
     console.log('▶️ arrancando lógica de cálculos de mercado');
 
     // 1) Array global de ofertas
@@ -173,9 +197,8 @@ function updateSidebarStats() {
   window.updateSidebarStats = updateSidebarStats;
 }
 
-    // 6) enganchar eventos
-    map.on('moveend zoomend', updateSidebarStats);
-    // 7) primera ejecución
-    updateSidebarStats();
-  })(); 
-});
+  // 6) enganchar eventos
+  map.on('moveend zoomend', updateSidebarStats);
+  // 7) primera ejecución
+  updateSidebarStats();
+}

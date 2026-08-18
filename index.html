@@ -2676,6 +2676,10 @@ body > div.flex {
 
   // ====== App principal ======
   window.addEventListener('DOMContentLoaded', () => {
+    console.log('🚀 DOMContentLoaded - Iniciando aplicación');
+    console.log('Leaflet disponible:', typeof L !== 'undefined');
+    console.log('Div del mapa existe:', document.getElementById('map') !== null);
+
     // Capas base
     const capaOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     { attribution:'© OpenStreetMap contributors' });
@@ -2694,13 +2698,29 @@ body > div.flex {
       zoom: 6,
       layers: [capaESRI]
     });
-    console.log('✅ Mapa inicializado');
+    window.map = map; // Asegurar que sea accesible globalmente
+    console.log('✅ Mapa inicializado:', window.map);
 
-    // Capa Banco Agrario KMZ
+    // CREAR PANES PRIMERO - ANTES DE CUALQUIER CARGA DE DATOS
+    const polygonsPane = map.createPane('polygonsPane');
+    polygonsPane.style.zIndex = 650;
+    polygonsPane.style.pointerEvents = 'auto';
+
+    const labelsPane = map.createPane('labelsPane');
+    labelsPane.style.zIndex = 700;
+    labelsPane.style.pointerEvents = 'none';
+    labelsPane.style.transform = 'translateZ(0)';
+    console.log('✅ Panes creados');
+
+    // Inicializar ofertasLayer PRIMERO (requerido por calculosmercado.js)
+    window.ofertasLayer = L.featureGroup().addTo(map);
+    console.log('✅ ofertasLayer inicializado');
+
+    // Capa Banco Agrario KMZ (después de crear panes)
     console.log('🏗️ CREANDO bancoAgrarioLayer...');
     const bancoAgrarioLayer = L.featureGroup([], { pane: 'polygonsPane' });
     console.log('✅ bancoAgrarioLayer creado:', bancoAgrarioLayer);
-    
+
 
     // Función para cargar la capa KMZ del Banco Agrario
     async function cargarBancoAgrario() {
@@ -2862,18 +2882,6 @@ body > div.flex {
       });
     }
 
-    // CREAR PANES PRIMERO - ANTES DE CUALQUIER CARGA DE DATOS
-    // Pane propio para polígonos: sobre tiles, overlays y marcadores para permitir clicks
-    const polygonsPane = map.createPane('polygonsPane');
-    polygonsPane.style.zIndex = 650;       // tiles ~200, overlays ~400, markers ~600
-    polygonsPane.style.pointerEvents = 'auto';
-
-    // Pane específico para etiquetas KMZ: visible pero sin interferir
-    const labelsPane = map.createPane('labelsPane');
-    labelsPane.style.zIndex = 700;         // Por encima de todo para visibilidad
-    labelsPane.style.pointerEvents = 'none';
-    labelsPane.style.transform = 'translateZ(0)';  // Activar aceleración de hardware
-
     // Control de capas con overlay layers
     const baseLayers = {
       "🛰️ Satelital (ESRI)": capaESRI,
@@ -2944,11 +2952,10 @@ body > div.flex {
 
     // ========== INICIALIZACIÓN ÚNICA DE CAPAS (CORREGIDA) ==========
     console.log('🚀 Inicializando capas del mapa...');
-    
-    // Inicializar capas solo una vez para evitar conflictos
-    if (!window.ofertasLayer) {
-      window.ofertasLayer = L.featureGroup().addTo(map);
-      console.log('✅ ofertasLayer creado');
+
+    // ofertasLayer ya fue inicializado al principio
+    if (window.ofertasLayer) {
+      console.log('✅ ofertasLayer ya existe');
       
       // Inicializar estadísticas después de crear las capas
       setTimeout(() => {
